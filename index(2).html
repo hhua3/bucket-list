@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人生願望清單</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#17314a;font-family:system-ui,sans-serif;line-height:1.6}main{max-width:680px;margin:auto;padding:24px 16px}h1{font-size:clamp(26px,6vw,36px);margin:0}p{margin:8px 0 20px}.panel{background:white;padding:20px;border-radius:18px;box-shadow:0 4px 18px #17314a12}form,li{display:flex;gap:10px;align-items:center}input,button{font:inherit;min-height:48px;border-radius:10px}input[type=text]{flex:1;min-width:0;border:1px solid #9aafc1;padding:10px}button{border:0;padding:10px 16px;background:#146b60;color:white;font-weight:600;cursor:pointer}ul{padding:0;margin:12px 0;list-style:none}li{padding:12px 0;border-bottom:1px solid #dce4ed}li label{display:flex;gap:12px;align-items:center;flex:1;min-width:0;cursor:pointer;min-height:48px}li span{overflow-wrap:anywhere}li input{width:24px;height:24px;min-height:24px;flex-shrink:0;accent-color:#146b60}li.done span{text-decoration:line-through;color:#62748a}li button{background:#fbe8e8;color:#922b2b}progress{width:100%;height:16px;accent-color:#146b60}#status{font-size:14px;color:#526477;margin-top:16px}#warning{color:#922b2b}button:focus-visible,input:focus-visible{outline:3px solid #da9c2c;outline-offset:2px}
+</style>
+</head>
+<body><main><h1>人生願望清單</h1><p>把想做的事，一件一件實現。</p><section class="panel"><form id="form"><input id="wish" type="text" maxlength="200" placeholder="輸入新的願望" aria-label="新的願望" required><button type="submit">新增</button></form><p id="status" aria-live="polite"></p><progress id="progress" value="0" max="1" aria-label="願望完成進度"></progress><ul id="list"></ul><p id="empty">目前沒有願望，新增第一個願望吧！</p><p id="warning" role="status" hidden></p></section><p><small>資料儲存在此瀏覽器，不會上傳至伺服器，也不會自動跨裝置同步。</small></p></main>
+<script>
+'use strict';
+const key='bucket-list-v1', form=document.getElementById('form'), input=document.getElementById('wish'), list=document.getElementById('list'), status=document.getElementById('status'), progress=document.getElementById('progress'), empty=document.getElementById('empty'), warning=document.getElementById('warning');
+let items=[];
+function warn(){warning.hidden=false;warning.textContent='瀏覽器儲存功能無法使用，目前的變更可能無法在下次開啟時保留。';}
+try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.text==='string'&&typeof x.done==='boolean');else warn();}catch(e){warn();}
+function save(){try{localStorage.setItem(key,JSON.stringify(items));}catch(e){warn();}}
+function render(){list.replaceChildren();items.forEach((item,i)=>{const li=document.createElement('li'), label=document.createElement('label'), check=document.createElement('input'), span=document.createElement('span'), del=document.createElement('button');li.classList.toggle('done',item.done);check.type='checkbox';check.checked=item.done;span.textContent=item.text;label.append(check,span);del.type='button';del.textContent='刪除';del.setAttribute('aria-label','刪除願望：'+item.text);check.addEventListener('change',()=>{item.done=check.checked;li.classList.toggle('done',item.done);save();updateStatus();});del.addEventListener('click',()=>{if(confirm('確定刪除這個願望？')){items.splice(i,1);save();render();}});li.append(label,del);list.append(li);});updateStatus();}
+function updateStatus(){const n=items.filter(x=>x.done).length;status.textContent=`已完成 ${n} / ${items.length} 項願望`;progress.max=items.length||1;progress.value=n;empty.hidden=items.length!==0;}
+form.addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text)return;items.push({text,done:false});save();input.value='';render();input.focus();});render();
+</script></body></html>
